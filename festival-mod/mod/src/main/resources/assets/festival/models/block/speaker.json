@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top":   "festival:block/speaker_top",
+    "front": "festival:block/speaker_front",
+    "side":  "festival:block/speaker_side"
+  }
+}

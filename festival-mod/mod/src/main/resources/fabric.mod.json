@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "festival",
+  "version": "1.0.0",
+  "name": "Festival Music Mod",
+  "description": "Ajoutez un festival de musique à Minecraft ! Enceintes, platine DJ, scène pré-construite et streaming audio depuis un serveur dédié.",
+  "authors": ["PepitoBailao"],
+  "contact": {
+    "homepage": "https://projecthailpepito.richardcloud.fr"
+  },
+  "license": "MIT",
+  "icon": "assets/festival/icon.png",
+
+  "environment": "*",
+
+  "entrypoints": {
+    "main": ["com.festival.FestivalMod"],
+    "client": ["com.festival.client.FestivalClient"]
+  },
+
+  "mixins": [],
+
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "fabric-api": "*",
+    "minecraft": "~1.21.4",
+    "java": ">=21"
+  }
+}

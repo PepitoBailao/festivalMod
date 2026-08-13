@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎵 Festival Music — Upload</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ── TOKENS ─────────────────────────────────────────────────── */
+    :root {
+      --bg:        #0a0a12;
+      --surface:   #13131f;
+      --border:    #2a2a40;
+      --accent:    #8b5cf6;
+      --accent2:   #06d6a0;
+      --warn:      #f72585;
+      --text:      #e8e8f0;
+      --muted:     #6b6b8a;
+      --glow:      0 0 24px rgba(139,92,246,0.35);
+      --radius:    12px;
+      --font-head: 'Space Grotesk', sans-serif;
+      --font-mono: 'Space Mono', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-head);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── AMBIENT GLOW ────────────────────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -200px; left: 50%;
+      transform: translateX(-50%);
+      width: 800px; height: 400px;
+      background: radial-gradient(ellipse, rgba(139,92,246,0.12) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── LAYOUT ──────────────────────────────────────────────────── */
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── HEADER ──────────────────────────────────────────────────── */
+    header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .logo-icon {
+      width: 52px; height: 52px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px;
+      box-shadow: var(--glow);
+    }
+
+    .logo-text {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .logo-text span { color: var(--accent); }
+
+    header p {
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 480px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* ── AUDIO SERVER URL ────────────────────────────────────────── */
+    .server-config {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .server-config label {
+      font-size: 13px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .server-config input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      padding: 8px 12px;
+      outline: none;
+      transition: border-color .2s;
+    }
+
+    .server-config input:focus { border-color: var(--accent); }
+
+    .status-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--muted);
+      flex-shrink: 0;
+      transition: background .3s;
+    }
+    .status-dot.online  { background: var(--accent2); box-shadow: 0 0 8px var(--accent2); }
+    .status-dot.offline { background: var(--warn); }
+
+    /* ── DROP ZONE ───────────────────────────────────────────────── */
+    .drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 56px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .25s, background .25s, transform .15s;
+      position: relative;
+      background: var(--surface);
+      margin-bottom: 28px;
+    }
+
+    .drop-zone:hover,
+    .drop-zone.drag-over {
+      border-color: var(--accent);
+      background: rgba(139,92,246,0.07);
+      box-shadow: var(--glow);
+      transform: translateY(-2px);
+    }
+
+    .drop-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%; height: 100%;
+    }
+
+    .drop-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      display: block;
+      filter: grayscale(0.3);
+    }
+
+    .drop-zone h2 {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .drop-zone p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .formats {
+      display: inline-flex;
+      gap: 6px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .fmt-badge {
+      background: rgba(139,92,246,0.15);
+      color: var(--accent);
+      border: 1px solid rgba(139,92,246,0.3);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+    }
+
+    /* ── QUEUE ───────────────────────────────────────────────────── */
+    .queue { margin-bottom: 28px; }
+
+    .queue-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .queue-header h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .btn-clear {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 5px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      font-family: var(--font-head);
+      transition: color .2s, border-color .2s;
+    }
+    .btn-clear:hover { color: var(--warn); border-color: var(--warn); }
+
+    .queue-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .queue-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: border-color .2s;
+      animation: slideIn .2s ease;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .queue-item.success { border-color: var(--accent2); }
+    .queue-item.error   { border-color: var(--warn); }
+    .queue-item.uploading { border-color: var(--accent); }
+
+    .file-icon { font-size: 22px; flex-shrink: 0; }
+
+    .file-info { flex: 1; min-width: 0; }
+
+    .file-name {
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-meta {
+      font-size: 12px;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      margin-top: 2px;
+    }
+
+    .file-status {
+      font-size: 13px;
+      flex-shrink: 0;
+      font-weight: 600;
+    }
+
+    .file-status.ok     { color: var(--accent2); }
+    .file-status.err    { color: var(--warn); }
+    .file-status.wait   { color: var(--muted); }
+    .file-status.upload { color: var(--accent); }
+
+    /* Progress bar */
+    .progress-bar {
+      height: 3px;
+      background: var(--border);
+      border-radius: 2px;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 2px;
+      width: 0%;
+      transition: width .3s ease;
+    }
+
+    /* ── UPLOAD BUTTON ───────────────────────────────────────────── */
+    .btn-upload {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, var(--accent), #6d28d9);
+      color: white;
+      font-family: var(--font-head);
+      font-size: 16px;
+      font-weight: 700;
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      letter-spacing: .03em;
+      transition: opacity .2s, transform .15s, box-shadow .2s;
+      box-shadow: var(--glow);
+      margin-bottom: 40px;
+    }
+
+    .btn-upload:hover:not(:disabled) {
+      opacity: 0.92;
+      transform: translateY(-1px);
+      box-shadow: 0 0 32px rgba(139,92,246,0.5);
+    }
+
+    .btn-upload:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* ── PLAYLIST ─────────────────────────────────────────────────── */
+    .playlist-section h2 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .playlist-section h2 .count {
+      background: rgba(139,92,246,0.2);
+      color: var(--accent);
+      border-radius: 20px;
+      padding: 2px 10px;
+      font-size: 13px;
+      font-family: var(--font-mono);
+    }
+
+    .playlist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 10px;
+    }
+
+    .track-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: border-color .2s, transform .15s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .track-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: linear-gradient(180deg, var(--accent), var(--accent2));
+      border-radius: 2px 0 0 2px;
+    }
+
+    .track-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .track-name {
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    .track-size {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      flex-shrink: 0;
+    }
+
+    .btn-delete {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 16px;
+      padding: 0 2px;
+      transition: color .2s;
+      flex-shrink: 0;
+    }
+    .btn-delete:hover { color: var(--warn); }
+
+    .empty-playlist {
+      text-align: center;
+      padding: 40px;
+      color: var(--muted);
+      font-size: 14px;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    /* ── TOAST ───────────────────────────────────────────────────── */
+    #toast {
+      position: fixed;
+      bottom: 28px; right: 28px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 20px;
+      font-size: 14px;
+      max-width: 320px;
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all .3s cubic-bezier(.34,1.56,.64,1);
+      z-index: 999;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+    #toast.ok   { border-color: var(--accent2); color: var(--accent2); }
+    #toast.err  { border-color: var(--warn); color: var(--warn); }
+
+    /* ── RESPONSIVE ──────────────────────────────────────────────── */
+    @media (max-width: 600px) {
+      .playlist-grid { grid-template-columns: 1fr; }
+      .server-config { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">
+      <div class="logo-icon">🎵</div>
+      <div class="logo-text">Festival <span>Music</span></div>
+    </div>
+    <p>Uploadez vos musiques sur le serveur Minecraft. Elles seront jouées en jeu depuis les enceintes, avec une portée de 15 blocs.</p>
+  </header>
+
+  <!-- SERVER CONFIG -->
+  <div class="server-config">
+    <div class="status-dot" id="statusDot"></div>
+    <label>Serveur audio :</label>
+    <input type="text" id="serverUrl" value="http://localhost:3000" placeholder="http://votre-serveur:3000" />
+    <button class="btn-clear" onclick="checkServer()">Tester</button>
+  </div>
+
+  <!-- DROP ZONE -->
+  <div class="drop-zone" id="dropZone">
+    <input type="file" id="fileInput" multiple accept=".mp3,.ogg,.wav,.flac,.aac" />
+    <span class="drop-icon">🎧</span>
+    <h2>Déposez vos fichiers ici</h2>
+    <p>ou cliquez pour sélectionner</p>
+    <div class="formats">
+      <span class="fmt-badge">.mp3</span>
+      <span class="fmt-badge">.ogg</span>
+      <span class="fmt-badge">.wav</span>
+      <span class="fmt-badge">.flac</span>
+      <span class="fmt-badge">.aac</span>
+    </div>
+    <p style="margin-top:12px; font-size:12px; color:var(--muted)">Max 50 MB par fichier</p>
+  </div>
+
+  <!-- QUEUE -->
+  <div class="queue" id="queue" style="display:none">
+    <div class="queue-header">
+      <h3>Fichiers sélectionnés (<span id="queueCount">0</span>)</h3>
+      <button class="btn-clear" onclick="clearQueue()">Effacer</button>
+    </div>
+    <div class="queue-list" id="queueList"></div>
+  </div>
+
+  <!-- UPLOAD BUTTON -->
+  <button class="btn-upload" id="uploadBtn" disabled onclick="uploadAll()">
+    ⬆ Uploader sur le serveur
+  </button>
+
+  <!-- PLAYLIST SERVEUR -->
+  <div class="playlist-section">
+    <h2>
+      🎶 Pistes sur le serveur
+      <span class="count" id="trackCount">0</span>
+      <button class="btn-clear" style="margin-left:auto" onclick="loadPlaylist()">↺ Rafraîchir</button>
+    </h2>
+    <div class="playlist-grid" id="playlistGrid">
+      <div class="empty-playlist">Aucune piste — uploadez vos fichiers ci-dessus.</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+  // ── Config ────────────────────────────────────────────────────────────────
+  let SERVER_URL = () => document.getElementById('serverUrl').value.replace(/\/$/, '');
+  let pendingFiles = [];
+
+  // ── Drag & Drop ───────────────────────────────────────────────────────────
+  const dropZone  = document.getElementById('dropZone');
+  const fileInput = document.getElementById('fileInput');
+
+  dropZone.addEventListener('dragover', e => {
+    e.preventDefault();
+    dropZone.classList.add('drag-over');
+  });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('drag-over');
+    addFiles([...e.dataTransfer.files]);
+  });
+  fileInput.addEventListener('change', () => addFiles([...fileInput.files]));
+
+  function addFiles(files) {
+    const allowed = ['.mp3', '.ogg', '.wav', '.flac', '.aac'];
+    files.forEach(f => {
+      const ext = '.' + f.name.split('.').pop().toLowerCase();
+      if (!allowed.includes(ext)) {
+        toast(`❌ Format non supporté : ${f.name}`, 'err');
+        return;
+      }
+      if (pendingFiles.find(p => p.name === f.name)) return; // déduplique
+      pendingFiles.push(f);
+    });
+    renderQueue();
+  }
+
+  function renderQueue() {
+    const queue = document.getElementById('queue');
+    const list  = document.getElementById('queueList');
+    const count = document.getElementById('queueCount');
+    const btn   = document.getElementById('uploadBtn');
+
+    if (pendingFiles.length === 0) {
+      queue.style.display = 'none';
+      btn.disabled = true;
+      return;
+    }
+
+    queue.style.display = 'block';
+    count.textContent = pendingFiles.length;
+    btn.disabled = false;
+
+    list.innerHTML = pendingFiles.map((f, i) => `
+      <div class="queue-item" id="qitem-${i}">
+        <span class="file-icon">${fileIcon(f.name)}</span>
+        <div class="file-info">
+          <div class="file-name">${f.name}</div>
+          <div class="file-meta">${formatBytes(f.size)}</div>
+          <div class="progress-bar"><div class="progress-fill" id="prog-${i}"></div></div>
+        </div>
+        <span class="file-status wait" id="stat-${i}">En attente</span>
+      </div>
+    `).join('');
+  }
+
+  function clearQueue() {
+    pendingFiles = [];
+    fileInput.value = '';
+    renderQueue();
+  }
+
+  // ── Upload ────────────────────────────────────────────────────────────────
+  async function uploadAll() {
+    if (pendingFiles.length === 0) return;
+    document.getElementById('uploadBtn').disabled = true;
+
+    let success = 0, errors = 0;
+
+    for (let i = 0; i < pendingFiles.length; i++) {
+      const file = pendingFiles[i];
+      const item = document.getElementById(`qitem-${i}`);
+      const stat = document.getElementById(`stat-${i}`);
+      const prog = document.getElementById(`prog-${i}`);
+
+      item.className = 'queue-item uploading';
+      stat.className = 'file-status upload';
+      stat.textContent = 'Upload...';
+
+      try {
+        await uploadFile(file, prog);
+        item.className = 'queue-item success';
+        stat.className = 'file-status ok';
+        stat.textContent = '✓ OK';
+        success++;
+      } catch (err) {
+        item.className = 'queue-item error';
+        stat.className = 'file-status err';
+        stat.textContent = '✗ Erreur';
+        errors++;
+        console.error(err);
+      }
+    }
+
+    toast(
+      errors === 0
+        ? `✅ ${success} fichier(s) uploadé(s) avec succès !`
+        : `⚠️ ${success} OK, ${errors} erreur(s)`,
+      errors === 0 ? 'ok' : 'err'
+    );
+
+    setTimeout(() => {
+      clearQueue();
+      loadPlaylist();
+    }, 2000);
+  }
+
+  function uploadFile(file, progEl) {
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      const fd  = new FormData();
+      fd.append('tracks', file);
+
+      xhr.open('POST', SERVER_URL() + '/upload');
+
+      xhr.upload.addEventListener('progress', e => {
+        if (e.lengthComputable) {
+          progEl.style.width = Math.round((e.loaded / e.total) * 100) + '%';
+        }
+      });
+
+      xhr.onload = () => {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          progEl.style.width = '100%';
+          resolve();
+        } else {
+          reject(new Error(`HTTP ${xhr.status}`));
+        }
+      };
+
+      xhr.onerror = () => reject(new Error('Erreur réseau'));
+      xhr.send(fd);
+    });
+  }
+
+  // ── Playlist ──────────────────────────────────────────────────────────────
+  async function loadPlaylist() {
+    try {
+      const res    = await fetch(SERVER_URL() + '/tracks');
+      const data   = await res.json();
+      const grid   = document.getElementById('playlistGrid');
+      const count  = document.getElementById('trackCount');
+
+      count.textContent = data.count || 0;
+
+      if (!data.tracks || data.tracks.length === 0) {
+        grid.innerHTML = '<div class="empty-playlist">Aucune piste — uploadez vos fichiers ci-dessus.</div>';
+        return;
+      }
+
+      grid.innerHTML = data.tracks.map(t => `
+        <div class="track-card">
+          <span style="font-size:18px">${fileIcon(t.name)}</span>
+          <span class="track-name" title="${t.name}">${t.name}</span>
+          <span class="track-size">${t.sizeHuman}</span>
+          <button class="btn-delete" title="Supprimer" onclick="deleteTrack('${t.name}')">🗑</button>
+        </div>
+      `).join('');
+    } catch (e) {
+      document.getElementById('playlistGrid').innerHTML =
+        '<div class="empty-playlist">⚠️ Impossible de joindre le serveur audio.<br>Vérifiez l\'URL et que le serveur tourne.</div>';
+    }
+  }
+
+  async function deleteTrack(name) {
+    if (!confirm(`Supprimer "${name}" du serveur ?`)) return;
+    try {
+      const res = await fetch(SERVER_URL() + '/tracks/' + encodeURIComponent(name), {
+        method: 'DELETE',
+        headers: { 'x-auth-token': prompt('Token admin (laisser vide si non configuré) :') || '' }
+      });
+      if (res.ok) {
+        toast(`🗑 Piste supprimée : ${name}`, 'ok');
+        loadPlaylist();
+      } else {
+        toast('Erreur lors de la suppression', 'err');
+      }
+    } catch (e) {
+      toast('Erreur réseau', 'err');
+    }
+  }
+
+  // ── Health check ──────────────────────────────────────────────────────────
+  async function checkServer() {
+    const dot = document.getElementById('statusDot');
+    dot.className = 'status-dot';
+    try {
+      const res  = await fetch(SERVER_URL() + '/health', { signal: AbortSignal.timeout(3000) });
+      const data = await res.json();
+      dot.className = 'status-dot online';
+      toast(`🟢 Serveur OK — ${data.trackCount} piste(s) disponibles`, 'ok');
+      loadPlaylist();
+    } catch {
+      dot.className = 'status-dot offline';
+      toast('🔴 Serveur audio inaccessible', 'err');
+    }
+  }
+
+  // ── Utils ─────────────────────────────────────────────────────────────────
+  function fileIcon(name) {
+    const ext = name.split('.').pop().toLowerCase();
+    return { mp3: '🎵', ogg: '🎮', wav: '🔊', flac: '💎', aac: '🎼' }[ext] || '🎶';
+  }
+
+  function formatBytes(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+  }
+
+  let toastTimer;
+  function toast(msg, type = 'ok') {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = `show ${type}`;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.className = '', 3500);
+  }
+
+  // ── Init ──────────────────────────────────────────────────────────────────
+  window.addEventListener('DOMContentLoaded', () => {
+    checkServer();
+  });
+</script>
+</body>
+</html>

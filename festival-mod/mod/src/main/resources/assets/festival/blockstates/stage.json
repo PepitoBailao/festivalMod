@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "festival:block/stage" },
+    "facing=south": { "model": "festival:block/stage", "y": 180 },
+    "facing=east":  { "model": "festival:block/stage", "y": 90 },
+    "facing=west":  { "model": "festival:block/stage", "y": 270 }
+  }
+}

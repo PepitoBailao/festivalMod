@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "facing=north,powered=false": { "model": "festival:block/speaker" },
+    "facing=south,powered=false": { "model": "festival:block/speaker", "y": 180 },
+    "facing=east,powered=false":  { "model": "festival:block/speaker", "y": 90 },
+    "facing=west,powered=false":  { "model": "festival:block/speaker", "y": 270 },
+    "facing=north,powered=true":  { "model": "festival:block/speaker_on" },
+    "facing=south,powered=true":  { "model": "festival:block/speaker_on", "y": 180 },
+    "facing=east,powered=true":   { "model": "festival:block/speaker_on", "y": 90 },
+    "facing=west,powered=true":   { "model": "festival:block/speaker_on", "y": 270 }
+  }
+}
